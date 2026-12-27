@@ -55,5 +55,14 @@ wait_for("Freeze the picture", 60); time.sleep(5); picture("camera")
 # language has to be downloaded first. See scripts/hang_signs.sh for the sign.
 print("translated by ML Kit:", wait_for('[^"]*(?i:clos|shut)[^"]*door', 240).group(1))
 picture("translated")
-if "FATAL EXCEPTION" in adb("logcat", "-d", "AndroidRuntime:E", "*:S"): sys.exit("The app crashed.")
+# A frozen picture is read again, and the live view has to come back afterwards.
+tap(wait_for("Freeze the picture", 20))
+wait_for("Continue the live view", 60)
+print("translated when frozen:", wait_for('[^"]*(?i:clos|shut)[^"]*door', 120).group(1))
+picture("frozen")
+tap(wait_for("Continue the live view", 20))
+wait_for("Freeze the picture", 60)
+print("translated again:", wait_for('[^"]*(?i:clos|shut)[^"]*door', 120).group(1))
+# The tool that reads the screen can crash too, which says nothing about the app.
+if f"Process: {APP}" in adb("logcat", "-d", "AndroidRuntime:E", "*:S"): sys.exit("The app crashed.")
 print("The app works.")

@@ -15,8 +15,10 @@ jobs:
       - name: Check the file and its signature
         run: |
           (cd incoming && sha256sum -c glance.apk.sha256)
-          signer=$("$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs incoming/glance.apk | grep -oiE '[0-9a-f]{64}' | head -1)
-          test "$signer" = 11e0cf934880b5dd71e76c11fab84e27fd8c7be1e7e124a42ca0c2f5a25213ff
+          for apk in glance glance-emulator; do
+            signer=$("$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs incoming/$apk.apk | grep -oiE '[0-9a-f]{64}' | head -1)
+            test "$signer" = 11e0cf934880b5dd71e76c11fab84e27fd8c7be1e7e124a42ca0c2f5a25213ff
+          done
       - name: Allow the emulator to use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -31,7 +33,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene
           pre-emulator-launch-script: sh scripts/hang_signs.sh
-          script: python3 scripts/try_app.py incoming/glance.apk
+          script: python3 scripts/try_app.py incoming/glance-emulator.apk
       - name: Keep what the test saw
         if: always()
         run: |
@@ -45,5 +47,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(cat incoming/version.txt)
-          { cat incoming/notes.md; echo; echo "SHA-256 of glance.apk: \`$(cut -d' ' -f1 incoming/glance.apk.sha256)\`"; } > notes.md
+          { cat incoming/notes.md; echo; echo "SHA-256 of glance.apk: \`$(grep ' glance.apk$' incoming/glance.apk.sha256 | cut -d' ' -f1)\`"; } > notes.md
           gh release create "v$version" incoming/glance.apk --target main --title "Glance $version" --notes-file notes.md --latest

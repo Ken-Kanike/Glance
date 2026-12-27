@@ -99,7 +99,7 @@ function Languages({ title, about, list }: { title: string; about: string; list:
 }
 
 const QUESTIONS = [
-  ['Does it work without internet?', 'Yes, once a language is on the phone. Each one is about 30 MB. Alphabets such as Hindi or Arabic need another 8 to 17 MB for reading. On mobile data Glance asks before it downloads the translator.'],
+  ['Does it work without internet?', 'Yes, once a language is on the phone. Each one is about 30 MB. Everything for reading text is part of the app. On mobile data Glance asks before it downloads the translator.'],
   ['Is there a version for iPhone?', 'No, only for Android 8 and newer.'],
   ['Why does Android warn me?', 'It does that for every app that does not come from the Play Store. Each release lists its SHA-256 checksum, so you can check that your file is the original.'],
   ['What may the app do on my phone?', 'Use the camera, use the internet to download languages, and see whether you are on Wi-Fi or mobile data. It asks for nothing else, not even for your photos or your location.'],
