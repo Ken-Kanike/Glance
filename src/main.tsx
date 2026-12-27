@@ -106,6 +106,44 @@ const QUESTIONS = [
   ['Can it explain what a text means?', 'Yes, if you want. Add your own key for Gemini or Groq in the settings, tap a text and choose Explain. Without a key this stays off.'],
 ] as const;
 
+/** Photos in public/examples, made from the app. Their authors are named in the README. */
+const EXAMPLES = [
+  ['zh', 'Chinese', 'Notice at the Great Wall'],
+  ['ja', 'Japanese', 'Sign at a railway station'],
+  ['ko', 'Korean', 'Signpost to a temple'],
+  ['es', 'Spanish', 'Park rules'],
+  ['de', 'German', 'Sign at a biathlon centre'],
+  ['it', 'Italian', 'Rules of a nature park'],
+  ['ru', 'Russian', 'No swimming'],
+  ['nl', 'Dutch', 'Plaque on a farm'],
+] as const;
+
+function Examples() {
+  return (
+    <section id="examples">
+      <h2 className="title">Before and after</h2>
+      <p className="quiet">
+        Real photos, translated by the app in an emulator. Nothing was retouched, mistakes included.
+      </p>
+      <ul className="examples">
+        {EXAMPLES.map(([code, language, what]) => (
+          <li key={code}>
+            <h3>{language}</h3>
+            <div>
+              <img src={file(`examples/${code}-before.webp`)} loading="lazy" alt={`${what}, original`} />
+              <img src={file(`examples/${code}-after.webp`)} loading="lazy" alt={`${what}, translated into English`} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="quiet">
+        Photos from Wikimedia Commons, cropped and translated.{' '}
+        <a href={`${REPOSITORY}#photos`}>Authors and licences</a>
+      </p>
+    </section>
+  );
+}
+
 function App() {
   const release = useRelease();
   return (
@@ -115,6 +153,7 @@ function App() {
           <img src={file('name.svg')} height="38" alt="Glance" />
         </a>
         <nav aria-label="Sections">
+          <a href="#examples">Examples</a>
           <a href="#how">How it works</a>
           <a href="#languages">Languages</a>
           <a href="#install">Install</a>
@@ -141,13 +180,15 @@ function App() {
               muted
               loop
               playsInline
-              aria-label="Recording of Glance: a French menu and signs in Chinese, German and Spanish turn into English while the camera moves past them"
+              aria-label="Recording of Glance: photos of real signs in several languages turn into English, right on the sign"
             />
           </div>
         </section>
-        <p className="caption quiet">Recorded in the app, on the drawn sample wall it comes with.</p>
+        <p className="caption quiet">Recorded in the app, on photos of real signs. The time for reading is cut out.</p>
 
         <Signs />
+
+        <Examples />
 
         <section id="how">
           <h2 className="title">How it works</h2>
@@ -169,8 +210,8 @@ function App() {
           <div>
             <h2>55 languages in, 42 out</h2>
             <p>
-              Chinese and languages in Latin letters are recognised on their own. For others, such as
-              Hindi, Arabic or Japanese, you pick the language once.
+              Glance works out the language itself, even with several alphabets in one picture. If it
+              fails, as it often does with Arabic, you pick the language once.
             </p>
           </div>
           <div>
@@ -181,8 +222,8 @@ function App() {
 
         <section id="languages">
           <h2 className="title">Read 55 languages in 42</h2>
-          <Languages title="Recognised on their own" about="Point the camera and Glance works out which one it is." list={DETECTED} />
-          <Languages title="Pick once, then read" about="These have an alphabet of their own. Choose the language and Glance fetches its letters." list={PICKED} />
+          <Languages title="Chinese and Latin letters" about="Point the camera and Glance works out which one it is." list={DETECTED} />
+          <Languages title="Alphabets of their own" about="Glance tries these by itself too. It reads them more surely when you choose the language." list={PICKED} />
           <Languages title="Only to translate into" about="Glance can write these, but cannot read them yet." list={TARGET_ONLY} />
           <p className="quiet">Languages with a dashed outline can be read, but not translated into.</p>
         </section>
