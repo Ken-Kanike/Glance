@@ -1,6 +1,7 @@
 import './style.css';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { DETECTED, PICKED, TARGET_ONLY, type Language } from './languages';
 
 const REPOSITORY = 'https://github.com/Ken-Kanike/Glance';
 /** Always the newest release that passed its tests. */
@@ -74,16 +75,51 @@ function Download({ release }: { readonly release: Release | null }) {
   );
 }
 
+const STEPS = [
+  ['It finds the text', 'A small neural network on your phone looks for lines of text, several times a second.'],
+  ['It reads and translates', 'A second one reads the letters. Common signs are translated from a list in the app, everything else by the offline translator.'],
+  ['It paints over the sign', 'The translation takes the place and the colours of the original, and follows it when you move.'],
+] as const;
+
+function Languages({ title, about, list }: { title: string; about: string; list: readonly Language[] }) {
+  return (
+    <div className="language-group">
+      <h3>{title}</h3>
+      <p>{about}</p>
+      <ul className="languages">
+        {list.map(([code, own, english, target]) => (
+          <li key={code} className={target ? undefined : 'from-only'}>
+            <span lang={code} dir="auto">{own}</span>
+            {own !== english && <small>{english}</small>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const QUESTIONS = [
+  ['Does it work without internet?', 'Yes, once a language is on the phone. Each one is about 30 MB. Alphabets such as Hindi or Arabic need another 8 to 17 MB for reading. On mobile data Glance asks before it downloads the translator.'],
+  ['Is there a version for iPhone?', 'No, only for Android 8 and newer.'],
+  ['Why does Android warn me?', 'It does that for every app that does not come from the Play Store. Each release lists its SHA-256 checksum, so you can check that your file is the original.'],
+  ['What may the app do on my phone?', 'Use the camera, use the internet to download languages, and see whether you are on Wi-Fi or mobile data. It asks for nothing else, not even for your photos or your location.'],
+  ['Can it explain what a text means?', 'Yes, if you want. Add your own key for Gemini or Groq in the settings, tap a text and choose Explain. Without a key this stays off.'],
+] as const;
+
 function App() {
   const release = useRelease();
   return (
     <>
       <header>
         <a className="brand" href={file('')}>
-          <img src={file('icon.svg')} width="40" height="40" alt="" />
-          Glance
+          <img src={file('name.svg')} height="38" alt="Glance" />
         </a>
-        <a href={`${REPOSITORY}/releases`}>All versions</a>
+        <nav aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#languages">Languages</a>
+          <a href="#install">Install</a>
+          <a href="#questions">Questions</a>
+        </nav>
       </header>
       <main>
         <section className="hero">
@@ -113,6 +149,18 @@ function App() {
 
         <Signs />
 
+        <section id="how">
+          <h2 className="title">How it works</h2>
+          <ol className="steps">
+            {STEPS.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <section className="columns">
           <div>
             <h2>No shutter button</h2>
@@ -131,7 +179,15 @@ function App() {
           </div>
         </section>
 
-        <section className="split">
+        <section id="languages">
+          <h2 className="title">Read 55 languages in 42</h2>
+          <Languages title="Recognised on their own" about="Point the camera and Glance works out which one it is." list={DETECTED} />
+          <Languages title="Pick once, then read" about="These have an alphabet of their own. Choose the language and Glance fetches its letters." list={PICKED} />
+          <Languages title="Only to translate into" about="Glance can write these, but cannot read them yet." list={TARGET_ONLY} />
+          <p className="quiet">Languages with a dashed outline can be read, but not translated into.</p>
+        </section>
+
+        <section className="split" id="install">
           <div>
             <h2>Install it</h2>
             <ol>
@@ -163,6 +219,16 @@ function App() {
           </div>
         </section>
 
+        <section id="questions">
+          <h2 className="title">Questions</h2>
+          {QUESTIONS.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </section>
+
         <section className="limits">
           <h2>Before you rely on it</h2>
           <p>
@@ -178,9 +244,26 @@ function App() {
           </p>
         </section>
       </main>
-      <footer className="quiet">
-        <a href={`${REPOSITORY}/issues`}>Report a problem</a>
-        <a href={REPOSITORY}>This website on GitHub</a>
+      <footer>
+        <div className="owner">
+          <img src={file('name.svg')} height="30" alt="Glance" />
+          <p>
+            Made and owned by <strong>Junaid Shaikh</strong>, software and AI engineer in Mumbai.
+          </p>
+          <p className="quiet">© 2026 Junaid Shaikh. The website is open source under the MIT licence.</p>
+        </div>
+        <nav aria-label="Junaid Shaikh">
+          <h2>Owner</h2>
+          <a href="https://github.com/Ken-Kanike">GitHub: Ken-Kanike</a>
+          <a href="https://junaidshaikh.vercel.app/">Portfolio</a>
+          <a href="https://linkedin.com/in/junaid-shaikh-b52918271">LinkedIn</a>
+        </nav>
+        <nav aria-label="Glance">
+          <h2>Glance</h2>
+          <a href={`${REPOSITORY}/releases`}>All versions</a>
+          <a href={`${REPOSITORY}/issues`}>Report a problem</a>
+          <a href={REPOSITORY}>This website on GitHub</a>
+        </nav>
       </footer>
     </>
   );

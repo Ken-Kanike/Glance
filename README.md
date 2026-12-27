@@ -1,5 +1,10 @@
 # Glance
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/logo-on-dark.svg">
+  <img src="public/logo-on-light.svg" height="72" alt="Glance logo: a camera iris in the shape of a G">
+</picture>
+
 **[Download Glance for Android](https://ken-kanike.github.io/Glance/)**
 
 Point your phone at text in another language and read it in yours. The translation appears on the sign itself and stays there while you move.
@@ -53,3 +58,7 @@ It holds the website and the finished app. The source code of the app is not pub
 
 - `src`, `public`: the website, built with React and Vite. A change on `main` goes online by itself.
 - `.github/workflows/release.yml`: installs every new version in an Android emulator, opens it and checks that it translates. Only then does it become the latest release and appear on the website.
+
+## Owner
+
+Made by **Junaid Shaikh**: [GitHub](https://github.com/Ken-Kanike), [portfolio](https://junaidshaikh.vercel.app/), [LinkedIn](https://linkedin.com/in/junaid-shaikh-b52918271).

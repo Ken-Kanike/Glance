@@ -45,7 +45,7 @@ tap(wait_for("Use the camera", 20))
 wait_for("Freeze the picture", 60); time.sleep(5); picture("camera")
 # This sign is not in the app's own list of common signs, so only ML Kit can translate it. The
 # language has to be downloaded first. See scripts/hang_signs.sh for the sign.
-print("translated by ML Kit:", wait_for('[^"]*(?i:door)', 240).group(1))
+print("translated by ML Kit:", wait_for('[^"]*(?i:clos|shut)[^"]*door', 240).group(1))
 picture("translated")
 if "FATAL EXCEPTION" in adb("logcat", "-d", "AndroidRuntime:E", "*:S"): sys.exit("The app crashed.")
 print("The app works.")
