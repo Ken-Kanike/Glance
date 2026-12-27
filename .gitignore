@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.apk
+*.p12
+*.keystore
+*.key
+.env*

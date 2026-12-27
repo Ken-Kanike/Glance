@@ -1,0 +1,49 @@
+# A new version arrives as a commit on the branch "incoming". It is only released if it works.
+name: Release
+on:
+  push:
+    branches: [incoming]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the file and its signature
+        run: |
+          (cd incoming && sha256sum -c glance.apk.sha256)
+          signer=$("$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs incoming/glance.apk | grep -oiE '[0-9a-f]{64}' | head -1)
+          test "$signer" = 11e0cf934880b5dd71e76c11fab84e27fd8c7be1e7e124a42ca0c2f5a25213ff
+      - name: Allow the emulator to use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try the app in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back virtualscene
+          pre-emulator-launch-script: sh scripts/hang_signs.sh
+          script: python3 scripts/try_app.py incoming/glance.apk
+      - name: Keep what the test saw
+        if: always()
+        run: |
+          mkdir -p seen && cd seen && git init -q -b test-report
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A && git commit -q --allow-empty -m "Test of $(cat ../incoming/version.txt)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" test-report
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat incoming/version.txt)
+          { cat incoming/notes.md; echo; echo "SHA-256 of glance.apk: \`$(cut -d' ' -f1 incoming/glance.apk.sha256)\`"; } > notes.md
+          gh release create "v$version" incoming/glance.apk --target main --title "Glance $version" --notes-file notes.md --latest
