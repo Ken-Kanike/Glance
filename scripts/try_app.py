@@ -30,11 +30,19 @@ def tap(found):
     x1, y1, x2, y2 = map(int, found.groups()[-4:])
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
+print(adb("install", "-r", sys.argv[1]))
+adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
+
+# Only for people to look at: the icon among the other apps, and the logo while the app starts.
+adb("shell", "input", "keyevent", "HOME"); time.sleep(3)
+adb("shell", "input", "swipe", "540", "1900", "540", "500", "200"); time.sleep(3); picture("icon")
+adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")
+for number in range(4): picture(f"splash-{number}")
+adb("shell", "am", "force-stop", APP)
+
 # The app keeps still when animations are off, which makes its screen readable for the test.
 for name in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
     adb("shell", "settings", "put", "global", name, "0")
-print(adb("install", "-r", sys.argv[1]))
-adb("shell", "pm", "grant", APP, "android.permission.CAMERA")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 sample = wait_for("No sign nearby", 90); picture("start")
 tap(sample)
